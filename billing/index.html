@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>銷售開單系統（後備）</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="manifest" href="https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/billing/manifest.webmanifest">
+<link rel="icon" href="https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/billing/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/billing/icon-192.png">
+<meta name="theme-color" content="#10231c">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||''}catch(e){}</script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--text:#17202a;--muted:#66727e;--line:#dde3e8;--accent:#0b6e4f;--accent2:#095c42;--warn:#b3261e;--amber:#9a6700;--radius:12px;--input:#fff}
+[data-theme="dark"]{--bg:#10161c;--card:#1a232d;--text:#e8eef3;--muted:#9fb0bf;--line:#2e3d4b;--accent:#159a6c;--accent2:#1db57f;--warn:#ff8a80;--amber:#ffcf6e;--input:#131c24}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text)}
+header{background:#10231c;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+header h1{font-size:18px;margin:0}header button{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:8px;padding:6px 12px;cursor:pointer}
+nav{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:49px;z-index:19}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--text);min-height:44px;border-radius:999px;padding:8px 14px;white-space:nowrap;cursor:pointer;font-size:15px}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:16px 12px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat .n{font-size:26px;font-weight:700}.stat .l{color:var(--muted);font-size:14px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn:hover{background:var(--accent2)}.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:var(--warn)}.btn.small{padding:8px 12px;font-size:14px;min-height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:16px;background:var(--input);color:var(--text);min-height:44px}
+label{font-size:14px;color:var(--muted);display:block;margin:10px 0 4px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:640px){.f2,.f3{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{color:var(--muted);font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;background:#e8f3ee;color:var(--accent2)}
+.pill.warn{background:#fdecea;color:var(--warn)}.pill.amber{background:#fff4d6;color:var(--amber)}.pill.grey{background:#eef1f4;color:var(--muted)}
+.muted{color:var(--muted);font-size:14px}.err{color:var(--warn)}
+.docrow{cursor:pointer}.docrow:hover{background:rgba(127,160,145,.12)}
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+#login[hidden]{display:none}
+.chk{display:none}.selmode .chk{display:table-cell}
+input[type=checkbox]{width:24px;height:24px;min-width:24px;accent-color:var(--accent)}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.tblwrap table{min-width:600px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.stickybar{position:sticky;bottom:0;z-index:15;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.itemlab{font-size:12px;color:var(--muted);display:block;margin:0 0 2px}
+#login .card{width:100%;max-width:360px}
+.itemrow{display:grid;grid-template-columns:1fr 70px 110px 90px 36px;gap:8px;margin-bottom:8px;align-items:start}
+@media(max-width:640px){.itemrow{grid-template-columns:1fr 76px 96px 44px}.itemrow .amt{display:none}
+ header h1{font-size:16px}main{padding:12px 8px 60px}.card{padding:12px}}
+.suggest{border:1px solid var(--line);border-radius:9px;max-height:240px;overflow:auto;background:var(--card)}
+.suggest div{padding:12px;min-height:44px;cursor:pointer;border-bottom:1px solid var(--line)}.suggest div:hover{background:#f0f7f3}
+h2{font-size:20px;margin:4px 0 12px}h3{font-size:16px;margin:16px 0 8px}
+/* 列印 A4 */
+#printArea{display:none}
+@page{size:A4;margin:0}
+@media print{body>*{display:none!important}#printArea{display:block!important}
+ .a4 thead{display:table-header-group}.a4 tr{break-inside:avoid}
+ .a4 .sign,.a4 .tot{break-inside:avoid}}
+.a4{width:210mm;min-height:296mm;margin:0 auto;padding:14mm 15mm;background:#fff;color:#111;font-size:13px}
+.a4 h1{font-size:22px;margin:0}.a4 .co{font-size:12px;color:#333;white-space:pre-line}
+.a4 table{margin-top:14px}.a4 th{border-bottom:2px solid #111;color:#111}.a4 td{border-bottom:1px solid #ccc}
+.a4 .desc{white-space:pre-line}.a4 .tot{margin-left:auto;width:260px}
+.a4 .tot td{border:0;padding:4px 6px}.a4 .grand{font-size:16px;font-weight:700;border-top:2px solid #111}
+.a4 .terms{white-space:pre-line;font-size:11px;color:#333;margin-top:16px}
+.a4 .sign{display:flex;gap:40px;margin-top:44px}.a4 .sign div{flex:1;border-top:1px solid #111;padding-top:6px;font-size:12px}
+.a4 .head{display:flex;justify-content:space-between;gap:20px}.a4 .meta{text-align:right;font-size:12px}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <div class="card">
+    <h2>銷售開單系統</h2>
+    <p class="muted">請輸入管理員密碼</p>
+    <form id="loginForm">
+      <label>密碼</label>
+      <input type="password" id="loginPw" autocomplete="current-password" required>
+      <p class="err" id="loginErr"></p>
+      <button class="btn" style="width:100%">登入</button>
+    </form>
+  </div>
+</div>
+<header><h1>銷售開單系統</h1><span class="row">
+<button id="themeBtn" aria-label="深色模式">🌙</button>
+<button id="logoutBtn">登出</button></span></header>
+<nav id="nav"></nav>
+<main id="main"><p class="muted">載入中…</p></main>
+<div id="printArea"></div>
+<script>
+const $=(s,el=document)=>el.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(n,c='HKD')=>`${c==='HKD'?'HK$':'US$'}${(Number(n)||0).toLocaleString('en-HK',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Hong_Kong'});
+const TYPE={quotation:'報價單',invoice:'發票',receipt:'收據',delivery:'送貨單'};
+const STATUS={draft:'草稿',sent:'已寄出',issued:'已發出',paid:'已付款',partial:'部分付款',overdue:'逾期',void:'作廢',delivered:'已送貨',accepted:'已接受'};
+const API_BASE="https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/billing";
+async function api(path,opt={}){
+  const r=await fetch(API_BASE+'/api'+path,{credentials:'include',headers:{'content-type':'application/json'},...opt});
+  const data=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=='/login'){showLogin();throw new Error('未登入');}
+  if(!r.ok)throw new Error(data.error||'操作失敗');
+  return data;
+}
+const post=(p,b)=>api(p,{method:'POST',body:JSON.stringify(b||{})});
+const put=(p,b)=>api(p,{method:'PUT',body:JSON.stringify(b||{})});
+const del=p=>api(p,{method:'DELETE'});
+function showLogin(){$('#login').hidden=false;}
+$('#loginForm').onsubmit=async e=>{
+  e.preventDefault();$('#loginErr').textContent='';
+  try{await post('/login',{password:$('#loginPw').value});$('#login').hidden=true;init();}
+  catch(err){$('#loginErr').textContent=err.message;}
+};
+$('#logoutBtn').onclick=async()=>{await post('/logout');showLogin();};
+const applyTheme=()=>{$('#themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'☀️':'🌙';};
+$('#themeBtn').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';
+  document.documentElement.dataset.theme=dark?'dark':'';
+  try{localStorage.setItem('theme',dark?'dark':'')}catch(e){} applyTheme();};
+applyTheme();
+const busy=async(btn,label,fn)=>{if(!btn||btn.disabled)return;const old=btn.textContent;
+  btn.disabled=true;btn.textContent=label;try{await fn();}finally{btn.disabled=false;btn.textContent=old;}};
+const pagerHtml=(page,totalPages)=>totalPages>1?`<div class="pager">
+  <button class="btn ghost small" data-page="${page-1}" ${page<=1?'disabled':''}>上一頁</button>
+  <span class="muted">第 ${page} / ${totalPages} 頁</span>
+  <button class="btn ghost small" data-page="${page+1}" ${page>=totalPages?'disabled':''}>下一頁</button></div>`:'';
+const addDays=(dateStr,days)=>{const d=new Date(dateStr+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);};
+
+const VIEWS=[['home','主頁'],['documents','單據'],['customers','客戶'],['products','產品'],['settings','公司設定'],['trash','垃圾桶'],['backup','備份']];
+let view='home';
+function renderNav(){
+  $('#nav').innerHTML=VIEWS.map(([k,l])=>`<button data-v="${k}" class="${view===k?'on':''}">${l}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;renderNav();render();});
+}
+async function render(){
+  const m=$('#main');m.innerHTML='<p class="muted">載入中…</p>';
+  try{
+    if(view==='home')await viewHome(m);
+    else if(view==='documents')await viewDocuments(m);
+    else if(view==='customers')await viewCustomers(m);
+    else if(view==='products')await viewProducts(m);
+    else if(view==='settings')await viewSettings(m);
+    else if(view==='trash')await viewTrash(m);
+    else if(view==='backup')viewBackup(m);
+  }catch(e){if(e.message!=='未登入')m.innerHTML=`<div class="card err">${esc(e.message)}</div>`;}
+}
+async function init(){renderNav();await render();}
+
+/* 主頁 */
+async function viewHome(m){
+  const s=await api('/stats');
+  const cards=s.byCurrency.length?s.byCurrency.map(c=>`
+    <div class="card stat"><div class="l">發票總額（${esc(c.currency)}）</div><div class="n">${money(c.invoiceTotal,c.currency)}</div></div>
+    <div class="card stat"><div class="l">未收款（${esc(c.currency)}）</div><div class="n">${money(c.unpaid,c.currency)}</div></div>
+    <div class="card stat"><div class="l">逾期（${esc(c.currency)}）</div><div class="n">${c.overdueCount} 張</div><div class="muted">${money(c.overdueAmount,c.currency)}</div></div>`).join('')
+    :'<div class="card stat"><div class="l">發票總額</div><div class="n">HK$0.00</div></div>';
+  const monthCards=(s.month||[]).map(c=>`
+    <div class="card stat"><div class="l">今月發票總額（${esc(c.currency)}）</div>
+    <div class="n">${money(c.total,c.currency)}</div><div class="muted">${c.count} 張</div></div>`).join('');
+  m.innerHTML=`<h2>主頁</h2><div class="grid">${cards}${monthCards}</div>
+  <div class="card"><div class="row">
+    <span>單據 ${s.counts.documents} 張</span><span>客戶 ${s.counts.customers} 位</span><span>產品 ${s.counts.products} 款</span>
+    <span class="spacer"></span>
+    ${Object.keys(TYPE).map(t=>`<button class="btn" onclick="newDoc('${t}')">開${TYPE[t]}</button>`).join('')}
+  </div></div>
+  <div class="card"><h3>逾期未收（要追數）</h3>
+  ${(s.overdue||[]).length?`<div class="tblwrap"><table><tr><th>編號</th><th>客戶</th><th>到期日</th><th class="num">逾期日數</th><th class="num">未收</th></tr>
+    ${s.overdue.map(d=>`<tr class="docrow" onclick="editDoc(${d.id})"><td><b>${esc(d.number)}</b></td>
+      <td>${esc(d.customer||'—')}</td><td>${esc(d.dueDate)}</td><td class="num">${d.days} 日</td>
+      <td class="num">${money(d.balance,d.currency)}</td></tr>`).join('')}</table></div>`
+    :'<p class="muted">無逾期單據，唔使追數 🎉</p>'}</div>
+  <div class="card"><h3>最近單據</h3>
+  ${(s.recent||[]).length?`<div class="tblwrap"><table><tr><th>編號</th><th>客戶</th><th>日期</th><th>狀態</th><th class="num">總額</th></tr>
+    ${s.recent.map(d=>`<tr class="docrow" onclick="editDoc(${d.id})"><td><b>${esc(d.number)}</b><br><span class="muted">${TYPE[d.type]}</span></td>
+      <td>${esc(d.customerCompany||d.customerName||'—')}</td><td>${esc(d.issueDate)}</td><td>${statusPill(d)}</td>
+      <td class="num">${money(d.total,d.currency)}</td></tr>`).join('')}</table></div>`
+    :'<p class="muted">未有單據</p><p><button class="btn" onclick="newDoc(\'quotation\')">開第一張報價單</button></p>'}</div>`;
+}
+/* 單據列表 */
+let docFilter={type:'',q:'',filter:'',sort:'date',page:1};
+async function viewDocuments(m){
+  m.innerHTML=`<h2>單據</h2>
+  <div class="card"><div class="row">
+    <select id="fType" style="width:auto"><option value="">全部種類</option>${Object.entries(TYPE).map(([k,l])=>`<option value="${k}" ${docFilter.type===k?'selected':''}>${l}</option>`).join('')}</select>
+    <input id="fQ" placeholder="搜尋編號／客戶" value="${esc(docFilter.q)}" style="width:auto;flex:1;min-width:140px">
+    <select id="fFilter" style="width:auto"><option value="">全部</option>
+      <option value="unpaid" ${docFilter.filter==='unpaid'?'selected':''}>未收款</option>
+      <option value="overdue" ${docFilter.filter==='overdue'?'selected':''}>逾期</option></select>
+    <select id="fSort" style="width:auto">
+      <option value="date" ${docFilter.sort==='date'?'selected':''}>按日期</option>
+      <option value="amount" ${docFilter.sort==='amount'?'selected':''}>金額大至細</option>
+      <option value="amountAsc" ${docFilter.sort==='amountAsc'?'selected':''}>金額細至大</option></select>
+    <button class="btn ghost small" id="exportCsv">匯出 Excel</button>
+    <span class="spacer"></span>
+    ${Object.keys(TYPE).map(t=>`<button class="btn small" onclick="newDoc('${t}')">開${TYPE[t]}</button>`).join('')}
+  </div></div>
+  <div class="card"><div class="row">
+    <button class="btn ghost small" id="docSelToggle">批量揀選</button>
+    <span id="docSelInfo" class="muted" hidden>未揀選</span><span class="spacer"></span>
+    <span id="docDateSel" hidden><input type="date" id="docFrom" style="width:auto"> 至
+    <input type="date" id="docTo" style="width:auto">
+    <button class="btn ghost small" id="docSelDate">揀呢段日期</button></span>
+    <button class="btn ghost small" id="docSelAll" hidden>全選</button>
+    <button class="btn small" id="docDelSel" hidden disabled>刪除所選</button></div></div>
+  <div class="card" id="docList">載入中…</div>`;
+  const load=async()=>{
+    docFilter={type:$('#fType').value,q:$('#fQ').value,filter:$('#fFilter').value,
+      sort:$('#fSort').value,page:docFilter.page||1};
+    const qs=new URLSearchParams(docFilter);
+    const {documents,totalPages,page}=await api('/documents?'+qs);
+    $('#docList').innerHTML=documents.length?`<div class="tblwrap"><table><tr><th class="chk" style="width:36px"></th><th>編號</th><th>客戶</th><th>日期</th><th>狀態</th><th class="num">總額</th><th class="num">未收</th></tr>
+    ${documents.map(d=>`<tr class="docrow" onclick="editDoc(${d.id})">
+      <td class="chk" onclick="event.stopPropagation()"><input type="checkbox" class="docChk" value="${d.id}" data-date="${esc(d.issueDate||'')}" ></td>
+      <td><b>${esc(d.number)}</b><br><span class="muted">${TYPE[d.type]}</span></td>
+      <td>${esc(d.customerCompany||d.customerName||'—')}</td><td>${esc(d.issueDate)}</td>
+      <td>${statusPill(d)}</td><td class="num">${money(d.total,d.currency)}</td>
+      <td class="num">${d.balance>0?money(d.balance,d.currency):'—'}</td></tr>`).join('')}</table></div>${pagerHtml(page,totalPages)}`
+      :'<p class="muted">無單據</p><p><button class="btn" onclick="newDoc(\'quotation\')">開報價單</button></p>';
+    $('#docList').querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{docFilter.page=Number(b.dataset.page);load();});
+    if($('#docList').classList.contains('selmode'))updSel();
+  };
+  const updSel=()=>{const n=document.querySelectorAll('.docChk:checked').length;
+    $('#docSelInfo').textContent=n?`已揀 ${n} 張`:'未揀選';$('#docDelSel').disabled=!n;
+    $('#docDelSel').textContent=n?`刪除所選（${n}）`:'刪除所選';};
+  $('#docList').addEventListener('change',e=>{if(e.target.classList.contains('docChk'))updSel();});
+  $('#docSelToggle').onclick=()=>{const on=$('#docList').classList.toggle('selmode');
+    $('#docSelToggle').textContent=on?'完成揀選':'批量揀選';
+    ['docSelInfo','docSelAll','docDelSel','docDateSel'].forEach(id=>$('#'+id).hidden=!on);
+    if(!on){document.querySelectorAll('.docChk').forEach(c=>c.checked=false);updSel();}};
+  $('#docSelDate').onclick=()=>{const f=$('#docFrom').value,t=$('#docTo').value;
+    if(!f&&!t){alert('請先揀日期');return;}
+    document.querySelectorAll('.docChk').forEach(c=>{const d=c.dataset.date;
+      c.checked=!!d&&(!f||d>=f)&&(!t||d<=t);});updSel();};
+  $('#docSelAll').onclick=()=>{const chks=[...document.querySelectorAll('.docChk')];
+    const all=chks.every(c=>c.checked);chks.forEach(c=>c.checked=!all);updSel();};
+  $('#docDelSel').onclick=async()=>{const ids=[...document.querySelectorAll('.docChk:checked')].map(c=>c.value);
+    if(!ids.length||!confirm(`將 ${ids.length} 張單移入垃圾桶？`))return;
+    const r=await post('/documents/batch-delete',{ids:ids.map(Number)});
+    alert(`已刪除 ${r.deleted} 張`);updSel();load();};
+  ['fType','fFilter','fSort'].forEach(id=>$('#'+id).onchange=()=>{docFilter.page=1;load();});
+  $('#exportCsv').onclick=async()=>{
+    const qs=new URLSearchParams({...docFilter,page:1,pageSize:1000});
+    const {documents}=await api('/documents?'+qs);
+    const head=['編號','種類','客戶公司','聯絡人','日期','到期日','狀態','貨幣','總額','已付','未收'];
+    const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const rows=documents.map(d=>[d.number,TYPE[d.type],d.customerCompany,d.customerName,d.issueDate,
+      d.dueDate||'',STATUS[d.status]||d.status,d.currency,d.total,d.amountPaid,d.balance].map(cell).join(','));
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['\uFEFF'+[head.map(cell).join(','),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'}));
+    a.download=`單據匯出-${today()}.csv`;a.click();URL.revokeObjectURL(a.href);
+  };
+  let timer;$('#fQ').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{docFilter.page=1;load();},300);};
+  await load();
+}
+function statusPill(d){
+  const overdue=d.type==='invoice'&&d.balance>0&&d.dueDate&&d.dueDate<today()&&!['draft','void','paid'].includes(d.status);
+  if(overdue)return '<span class="pill warn">逾期</span>';
+  const cls=d.status==='paid'?'':d.status==='draft'||d.status==='void'?'grey':'amber';
+  return `<span class="pill ${cls}">${STATUS[d.status]||esc(d.status)}</span>`;
+}
+
+/* 開單／編輯 */
+let editing=null, companiesCache=[], customersCache=[], productsCache=[];
+async function loadRefs(){
+  const [c,cu,p]=await Promise.all([api('/companies?pageSize=1000'),api('/customers?pageSize=1000'),api('/products?pageSize=1000')]);
+  companiesCache=c.items;customersCache=cu.items;productsCache=p.items;
+}
+async function newDoc(type){
+  await loadRefs();
+  const settings=await api('/settings');
+  const co=companiesCache.find(c=>c.isDefault)||companiesCache[0]||{};
+  editing={type,status:'draft',issueDate:today(),
+    dueDate:type==='invoice'?addDays(today(),30):type==='quotation'?addDays(today(),7):'',
+    deliveryDate:'',deliveryAddress:'',
+    companyId:co.id||null,companyNameZh:co.nameZh||settings.companyNameZh,companyNameEn:co.nameEn||settings.companyNameEn,
+    companyAddress:co.address||settings.companyAddress,companyPhone:co.phone||settings.companyPhone,
+    companyEmail:co.email||settings.companyEmail,companyWebsite:co.website||settings.companyWebsite,
+    companyBankInfo:co.bankInfo||settings.bankInfo,
+    customerName:'',customerCompany:'',customerPhone:'',customerEmail:'',customerAddress:'',
+    items:[{description:'',qty:1,unitPrice:0}],discountType:'none',discountValue:0,taxRate:0,
+    amountPaid:0,paymentMethod:'',currency:settings.currency||'HKD',notes:'',signatureMode:'none',
+    terms:type==='quotation'?(co.termsQuotation||settings.termsQuotation):type==='invoice'?(co.termsInvoice||settings.termsInvoice):''};
+  const n=await api(`/next-number?type=${type}&date=${editing.issueDate}`);
+  editing.number=n.number+'（預覽）';
+  renderEditor();
+}
+async function editDoc(id){
+  await loadRefs();
+  editing=await api('/documents/'+id);
+  renderEditor();
+}
+function calc(d){
+  const sub=d.items.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.unitPrice)||0),0);
+  const disc=d.discountType==='amount'?(Number(d.discountValue)||0):d.discountType==='percent'?sub*(Number(d.discountValue)||0)/100:0;
+  const tax=Math.max(0,sub-disc)*(Number(d.taxRate)||0)/100;
+  return{sub,disc,tax,total:Math.max(0,sub-disc)+tax};
+}
+function renderEditor(){
+  const d=editing,m=$('#main');
+  m.innerHTML=`<h2>${d.id?esc(d.number):'開'+TYPE[d.type]}</h2>
+  <div class="card">
+    <div class="f3">
+      <div><label>種類</label><input value="${TYPE[d.type]}" disabled></div>
+      <div><label>狀態</label><select id="eStatus">${Object.entries(STATUS).map(([k,l])=>`<option value="${k}" ${d.status===k?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div><label>貨幣</label><select id="eCurrency"><option ${d.currency==='HKD'?'selected':''}>HKD</option><option ${d.currency==='USD'?'selected':''}>USD</option></select></div>
+    </div>
+    <div class="f3">
+      <div><label>開單日期</label><input type="date" id="eIssue" value="${esc(d.issueDate||'')}"></div>
+      <div><label>到期日</label><input type="date" id="eDue" value="${esc(d.dueDate||'')}"></div>
+      <div><label>送貨日期</label><input type="date" id="eDeliveryDate" value="${esc(d.deliveryDate||'')}"></div>
+    </div>
+    <label>開單公司</label>
+    <select id="eCompany">${companiesCache.map(c=>`<option value="${c.id}" ${c.id===d.companyId?'selected':''}>${esc(c.nameZh)} ${esc(c.nameEn)}</option>`).join('')}</select>
+    <label>揀客戶（或下面直接填）</label>
+    <select id="eCustomer"><option value="">— 直接填寫 —</option>${customersCache.map(c=>`<option value="${c.id}">${esc(c.company||c.name)}</option>`).join('')}</select>
+    <div class="f2">
+      <div><label>客戶公司</label><input id="eCustCompany" value="${esc(d.customerCompany)}"></div>
+      <div><label>聯絡人</label><input id="eCustName" value="${esc(d.customerName)}"></div>
+      <div><label>電話</label><input type="tel" id="eCustPhone" value="${esc(d.customerPhone)}"></div>
+      <div><label>電郵</label><input type="email" id="eCustEmail" value="${esc(d.customerEmail)}"></div>
+    </div>
+    <label>客戶地址</label><textarea id="eCustAddress" rows="2">${esc(d.customerAddress)}</textarea>
+    <label>送貨地址</label><textarea id="eDeliveryAddress" rows="2">${esc(d.deliveryAddress)}</textarea>
+  </div>
+  <div class="card"><h3>項目</h3>
+    <input id="prodSearch" placeholder="搜尋產品名稱／型號／顏色，撳一下加入">
+    <div id="prodSuggest"></div>
+    <div id="items" style="margin-top:12px"></div>
+    <button class="btn ghost small" id="addItem">＋ 加項目</button>
+    <div class="f3">
+      <div><label>折扣方式</label><select id="eDiscType">
+        <option value="none" ${d.discountType==='none'?'selected':''}>無折扣</option>
+        <option value="amount" ${d.discountType==='amount'?'selected':''}>金額</option>
+        <option value="percent" ${d.discountType==='percent'?'selected':''}>百分比 %</option></select></div>
+      <div><label>折扣值</label><input type="number" step="any" min="0" inputmode="decimal" id="eDiscValue" value="${d.discountValue}"></div>
+      <div><label>稅率 %</label><input type="number" step="any" min="0" inputmode="decimal" id="eTax" value="${d.taxRate}"></div>
+    </div>
+    <div class="f2">
+      <div><label>已付金額</label><input type="number" step="any" min="0" inputmode="decimal" id="ePaid" value="${d.amountPaid}"></div>
+      <div><label>付款方式</label><input id="ePayMethod" value="${esc(d.paymentMethod)}" placeholder="例如：銀行轉帳／FPS"></div>
+    </div>
+    <div id="totals" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <label>簽署</label><select id="eSign">
+      <option value="both" ${d.signatureMode==='both'?'selected':''}>雙方簽署</option>
+      <option value="ours" ${d.signatureMode==='ours'?'selected':''}>我方簽署</option>
+      <option value="theirs" ${d.signatureMode==='theirs'?'selected':''}>對方簽署</option>
+      <option value="none" ${d.signatureMode==='none'||!d.signatureMode?'selected':''}>不需簽署</option></select>
+    <label>條款</label><textarea id="eTerms" rows="3">${esc(d.terms)}</textarea>
+    <label>備註</label><textarea id="eNotes" rows="2">${esc(d.notes)}</textarea>
+    ${d.id?'<h3>收款記錄</h3><div id="payments">載入中…</div>':''}
+  </div>
+  <div class="card stickybar"><div class="row">
+    <button class="btn" id="saveDoc">儲存</button>
+    ${d.id?`<button class="btn ghost" id="printDoc">列印／PDF</button>
+    <button class="btn ghost" id="dupDoc">複製</button>
+    ${Object.keys(TYPE).filter(t=>t!==d.type).map(t=>`<button class="btn ghost" data-convert="${t}">轉${TYPE[t]}</button>`).join('')}
+    <span class="spacer"></span><button class="btn danger" id="delDoc">刪除</button>`:''}
+    <button class="btn ghost" id="backBtn">返回</button>
+  </div><p class="err" id="eErr"></p></div>`;
+  renderItems();updateTotals();
+  editing._snapshot=JSON.stringify(collectDoc());
+  const markDirty=()=>{const el=$('#saveDoc');if(el)el.textContent='儲存 ●';};
+  m.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('input',markDirty));
+  $('#eCompany').onchange=e=>{
+    const co=companiesCache.find(c=>c.id==e.target.value);if(!co)return;
+    Object.assign(editing,{companyId:co.id,companyNameZh:co.nameZh,companyNameEn:co.nameEn,
+      companyAddress:co.address,companyPhone:co.phone,companyEmail:co.email,
+      companyWebsite:co.website,companyBankInfo:co.bankInfo});
+  };
+  $('#eCustomer').onchange=e=>{
+    const cu=customersCache.find(c=>c.id==e.target.value);if(!cu)return;
+    $('#eCustCompany').value=cu.company;$('#eCustName').value=cu.name;
+    $('#eCustPhone').value=cu.phone;$('#eCustEmail').value=cu.email;$('#eCustAddress').value=cu.address;
+  };
+  const showSuggest=(list,label)=>{
+    $('#prodSuggest').innerHTML=list.length?`<div class="suggest">${label?`<div class="muted">${label}</div>`:''}${list.map(p=>`<div data-pid="${p.id}"><b>${esc(p.name)}</b> <span class="muted">${esc(p.code)} · ${money(p.unitPrice)}</span></div>`).join('')}</div>`:'<p class="muted">搵唔到產品</p>';
+    $('#prodSuggest').querySelectorAll('[data-pid]').forEach(el=>el.onclick=()=>{
+      const p=productsCache.find(x=>x.id==el.dataset.pid);
+      const desc=[p.name,`型號 ${p.code}${p.colorChi?'　·　'+p.colorChi:''}${p.colorEn?' '+p.colorEn:''}`,
+        p.warrantyMonths?`由該品牌服務中心提供 ${p.warrantyMonths} 個月保養`:''].filter(Boolean).join('\n');
+      if(editing.items.length===1&&!editing.items[0].description)editing.items=[];
+      editing.items.push({description:desc,qty:1,unitPrice:p.unitPrice});
+      try{const recent=JSON.parse(localStorage.getItem('recentProducts')||'[]').filter(id=>id!==p.id);
+        recent.unshift(p.id);localStorage.setItem('recentProducts',JSON.stringify(recent.slice(0,8)));}catch(e){}
+      $('#prodSearch').value='';$('#prodSuggest').innerHTML='';
+      renderItems();updateTotals();
+    });
+  };
+  $('#prodSearch').onfocus=e=>{
+    if(e.target.value.trim())return;
+    try{const ids=JSON.parse(localStorage.getItem('recentProducts')||'[]');
+      const list=ids.map(id=>productsCache.find(p=>p.id===id)).filter(Boolean);
+      if(list.length)showSuggest(list,'最近用過');}catch(err){}
+  };
+  $('#prodSearch').oninput=e=>{
+    const q=e.target.value.trim().toLowerCase();
+    if(!q){$('#prodSuggest').innerHTML='';return;}
+    const hits=productsCache.filter(p=>[p.code,p.name,p.nameChi,p.nameEn,p.colorChi,p.colorEn,p.ean].join(' ').toLowerCase().includes(q)).slice(0,12);
+    showSuggest(hits,'');
+  };
+  $('#addItem').onclick=()=>{syncItems();editing.items.push({description:'',qty:1,unitPrice:0});renderItems();updateTotals();};
+  ['eDiscType','eDiscValue','eTax','ePaid','eCurrency'].forEach(id=>$('#'+id).oninput=updateTotals);
+  $('#saveDoc').onclick=saveDoc;
+  $('#backBtn').onclick=()=>{
+    if(JSON.stringify(collectDoc())!==editing._snapshot
+      &&!confirm('有改動未儲存，確定離開？'))return;
+    view='documents';renderNav();render();};
+  if(d.id){
+    loadPayments();
+    $('#printDoc').onclick=()=>printDoc(editing);
+    $('#dupDoc').onclick=e=>busy(e.currentTarget,'複製緊…',async()=>{
+      const n=await post(`/documents/${d.id}/duplicate`,{});alert('已複製成 '+n.number);editDoc(n.id);});
+    m.querySelectorAll('[data-convert]').forEach(b=>b.onclick=()=>busy(b,'轉單緊…',async()=>{
+      const n=await post(`/documents/${d.id}/convert`,{type:b.dataset.convert});
+      alert('已轉成 '+n.number);editDoc(n.id);
+    }));
+    $('#delDoc').onclick=async()=>{if(confirm('將呢張單移入垃圾桶？')){await del('/documents/'+d.id);view='documents';renderNav();render();}};
+  }
+}
+function renderItems(){
+  $('#items').innerHTML=editing.items.map((i,idx)=>`<div class="itemrow">
+    <textarea data-f="description" data-i="${idx}" rows="3" placeholder="項目描述">${esc(i.description)}</textarea>
+    <div><span class="itemlab">數量</span><input type="number" step="any" min="0" inputmode="decimal" data-f="qty" data-i="${idx}" value="${i.qty}"></div>
+    <div><span class="itemlab">單價</span><input type="number" step="any" min="0" inputmode="decimal" data-f="unitPrice" data-i="${idx}" value="${i.unitPrice}"></div>
+    <div class="amt num" style="padding-top:10px">${money((Number(i.qty)||0)*(Number(i.unitPrice)||0),editing.currency)}</div>
+    <button class="btn ghost small" data-del="${idx}">✕</button></div>`).join('');
+  $('#items').querySelectorAll('textarea,input').forEach(el=>el.oninput=()=>{syncItems();updateTotals();});
+  $('#items').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{syncItems();editing.items.splice(Number(b.dataset.del),1);renderItems();updateTotals();});
+}
+function syncItems(){
+  document.querySelectorAll('#items [data-f]').forEach(el=>{
+    const i=Number(el.dataset.i),f=el.dataset.f;
+    editing.items[i][f]=f==='description'?el.value:Number(el.value)||0;
+  });
+}
+function collectDoc(){
+  syncItems();
+  return{...editing,status:$('#eStatus').value,currency:$('#eCurrency').value,
+    issueDate:$('#eIssue').value,dueDate:$('#eDue').value||null,deliveryDate:$('#eDeliveryDate').value||null,
+    customerCompany:$('#eCustCompany').value,customerName:$('#eCustName').value,
+    customerPhone:$('#eCustPhone').value,customerEmail:$('#eCustEmail').value,
+    customerAddress:$('#eCustAddress').value,deliveryAddress:$('#eDeliveryAddress').value,
+    discountType:$('#eDiscType').value,discountValue:Number($('#eDiscValue').value)||0,
+    taxRate:Number($('#eTax').value)||0,amountPaid:Number($('#ePaid').value)||0,
+    paymentMethod:$('#ePayMethod').value,terms:$('#eTerms').value,notes:$('#eNotes').value,signatureMode:$('#eSign').value};
+}
+function updateTotals(){
+  const d=collectDoc(),t=calc(d);
+  $('#totals').innerHTML=`<table style="max-width:360px;margin-left:auto">
+    <tr><td>小計</td><td class="num">${money(t.sub,d.currency)}</td></tr>
+    ${t.disc?`<tr><td>折扣</td><td class="num">-${money(t.disc,d.currency)}</td></tr>`:''}
+    ${t.tax?`<tr><td>稅</td><td class="num">${money(t.tax,d.currency)}</td></tr>`:''}
+    <tr><td><b>總計</b></td><td class="num"><b>${money(t.total,d.currency)}</b></td></tr>
+    <tr><td>已付</td><td class="num">${money(d.amountPaid,d.currency)}</td></tr>
+    <tr><td>未收</td><td class="num"><b>${money(t.total-d.amountPaid,d.currency)}</b></td></tr></table>`;
+}
+async function saveDoc(){
+  const btn=$('#saveDoc');
+  await busy(btn,'儲存緊…',async()=>{
+    try{
+      const d=collectDoc();
+      if(d.id){editing=await put('/documents/'+d.id,d);}
+      else{editing=await post('/documents',d);}
+      alert('已儲存：'+editing.number);renderEditor();
+    }catch(e){$('#eErr').textContent=e.message;}
+  });
+}
+async function loadPayments(){
+  const {payments}=await api(`/documents/${editing.id}/payments`);
+  $('#payments').innerHTML=`${payments.length?`<table><tr><th>日期</th><th>方式</th><th class="num">金額</th><th></th></tr>
+    ${payments.map(p=>`<tr><td>${esc(p.paidAt)}</td><td>${esc(p.method)} ${esc(p.note)}</td>
+    <td class="num">${money(p.amount,editing.currency)}</td>
+    <td><button class="btn ghost small" data-delpay="${p.id}">刪除</button></td></tr>`).join('')}</table>`:'<p class="muted">未有收款記錄</p>'}
+  <div class="f3">
+    <div><label>收款金額</label><input type="number" step="any" min="0" inputmode="decimal" id="payAmt"></div>
+    <div><label>方式</label><input id="payMethod" placeholder="銀行轉帳／FPS"></div>
+    <div><label>日期</label><input type="date" id="payDate" value="${today()}"></div>
+  </div><p><button class="btn small" id="addPay">加收款</button></p>`;
+  $('#addPay').onclick=async()=>{
+    try{
+      editing=await post(`/documents/${editing.id}/payments`,
+        {amount:Number($('#payAmt').value)||0,method:$('#payMethod').value,paidAt:$('#payDate').value});
+      renderEditor();
+    }catch(e){alert(e.message);}
+  };
+  $('#payments').querySelectorAll('[data-delpay]').forEach(b=>b.onclick=async()=>{
+    if(confirm('刪除呢筆收款？')){editing=await del('/payments/'+b.dataset.delpay);renderEditor();}
+  });
+}
+/* 客戶 */
+async function viewCustomers(m){
+  m.innerHTML=`<h2>客戶通訊錄</h2><div class="card"><div class="row">
+    <input id="cq" placeholder="搜尋公司／聯絡人／電話／電郵" style="flex:1;min-width:160px">
+    <button class="btn" id="addCust">新增客戶</button></div></div>
+    <div class="card" id="custList">載入中…</div><div id="custHistory"></div><div id="custForm"></div>`;
+  let custPage=1;
+  const load=async()=>{
+    const {items,totalPages,page}=await api('/customers?page='+custPage+'&q='+encodeURIComponent($('#cq').value.trim()));
+    $('#custList').innerHTML=items.length?`<div class="tblwrap"><table><tr><th>公司</th><th>聯絡人</th><th>電話</th><th></th></tr>
+      ${items.map(c=>`<tr><td><b>${esc(c.company||'—')}</b></td><td>${esc(c.name)}</td><td>${esc(c.phone)}</td>
+      <td class="num"><button class="btn ghost small" data-history="${c.id}">歷史</button>
+      <button class="btn ghost small" data-edit="${c.id}">編輯</button>
+      <button class="btn ghost small" data-del="${c.id}">刪除</button></td></tr>`).join('')}</table></div>${pagerHtml(page,totalPages)}`
+      :'<p class="muted">無客戶</p><p><button class="btn" id="emptyAddCust">新增第一位客戶</button></p>';
+    const ea=$('#emptyAddCust');if(ea)ea.onclick=()=>custForm({},load);
+    $('#custList').querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{custPage=Number(b.dataset.page);load();});
+    $('#custList').querySelectorAll('[data-history]').forEach(b=>b.onclick=async()=>{
+      const h=await api('/customers/'+b.dataset.history+'/history');
+      const unpaid=Object.entries(h.unpaid).map(([cur,amt])=>money(amt,cur)).join('、')||'無';
+      $('#custHistory').innerHTML=`<div class="card"><h3>${esc(h.customer.company||h.customer.name)} 歷史</h3>
+        <p>未收總額：<b>${unpaid}</b></p>
+        ${h.documents.length?`<div class="tblwrap"><table><tr><th>編號</th><th>日期</th><th>狀態</th><th class="num">總額</th><th class="num">未收</th></tr>
+        ${h.documents.map(d=>`<tr class="docrow" onclick="editDoc(${d.id})"><td><b>${esc(d.number)}</b></td><td>${esc(d.issueDate)}</td>
+          <td>${statusPill(d)}</td><td class="num">${money(d.total,d.currency)}</td>
+          <td class="num">${d.balance>0?money(d.balance,d.currency):'—'}</td></tr>`).join('')}</table></div>`
+        :'<p class="muted">呢位客戶未有單據</p>'}</div>`;
+      $('#custHistory').scrollIntoView({behavior:'smooth'});
+    });
+    $('#custList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>custForm(items.find(c=>c.id==b.dataset.edit),load));
+    $('#custList').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('移入垃圾桶？')){await del('/customers/'+b.dataset.del);load();}});
+  };
+  let t;$('#cq').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{custPage=1;load();},300);};
+  $('#addCust').onclick=()=>custForm({},load);
+  await load();
+}
+function custForm(c,reload){
+  $('#custForm').innerHTML=`<div class="card"><h3>${c.id?'編輯客戶':'新增客戶'}</h3>
+    <div class="f2"><div><label>公司</label><input id="cfCompany" value="${esc(c.company||'')}"></div>
+    <div><label>聯絡人</label><input id="cfName" value="${esc(c.name||'')}"></div>
+    <div><label>電話</label><input type="tel" id="cfPhone" value="${esc(c.phone||'')}"></div>
+    <div><label>電郵</label><input type="email" id="cfEmail" value="${esc(c.email||'')}"></div></div>
+    <label>地址</label><textarea id="cfAddress" rows="2">${esc(c.address||'')}</textarea>
+    <p><button class="btn" id="cfSave">儲存</button></p></div>`;
+  $('#cfSave').onclick=async()=>{
+    const d={company:$('#cfCompany').value,name:$('#cfName').value,phone:$('#cfPhone').value,
+      email:$('#cfEmail').value,address:$('#cfAddress').value};
+    if(c.id)await put('/customers/'+c.id,d);else await post('/customers',d);
+    $('#custForm').innerHTML='';reload();
+  };
+  $('#custForm').scrollIntoView({behavior:'smooth'});
+}
+
+/* 產品 */
+async function viewProducts(m){
+  m.innerHTML=`<h2>產品清單</h2><div class="card"><div class="row">
+    <input id="pq" placeholder="搜尋名稱／型號／顏色／條碼" style="flex:1;min-width:160px">
+    <select id="pcat" style="width:auto"><option value="">全部分類</option></select>
+    <button class="btn" id="addProd">新增產品</button></div>
+    <div class="row" style="margin-top:8px"><span class="muted">CSV 匯入（欄位：名稱,型號,分類,售價,顏色,保養月數）</span>
+    <input type="file" id="prodCsv" accept=".csv,text/csv" style="width:auto">
+    <button class="btn ghost small" id="importCsv">匯入 CSV</button><span id="csvMsg"></span></div></div>
+    <div class="card"><div class="row">
+      <button class="btn ghost small" id="prodSelToggle">批量揀選</button>
+      <span id="prodSelInfo" class="muted" hidden>未揀選</span><span class="spacer"></span>
+      <span id="prodDateSel" hidden><input type="date" id="prodFrom" style="width:auto"> 至
+      <input type="date" id="prodTo" style="width:auto">
+      <button class="btn ghost small" id="prodSelDate">揀呢段日期</button></span>
+      <button class="btn ghost small" id="prodSelAll" hidden>全選</button>
+      <button class="btn small" id="prodDelSel" hidden disabled>刪除所選</button></div></div>
+    <div class="card" id="prodList">載入中…</div><div id="prodForm"></div>`;
+  let prodPage=1;
+  const load=async()=>{
+    const qs=new URLSearchParams({q:$('#pq').value.trim(),category:$('#pcat').value,page:prodPage});
+    const {items,categories,totalPages,page}=await api('/products?'+qs);
+    const cur=$('#pcat').value;
+    $('#pcat').innerHTML='<option value="">全部分類</option>'+categories.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+    $('#prodList').innerHTML=items.length?`<div class="tblwrap"><table><tr><th class="chk" style="width:36px"></th><th>產品</th><th>型號</th><th>分類</th><th class="num">售價</th><th></th></tr>
+      ${items.map(p=>`<tr><td class="chk"><input type="checkbox" class="prodChk" value="${p.id}" data-date="${esc((p.createdAt||'').slice(0,10))}" ></td><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.colorChi)} ${esc(p.colorEn)}${p.warrantyMonths?' · 保養 '+p.warrantyMonths+' 個月':''}</span></td>
+      <td>${esc(p.code)}</td><td>${esc(p.category)}</td><td class="num">${money(p.unitPrice)}</td>
+      <td class="num"><button class="btn ghost small" data-edit="${p.id}">編輯</button>
+      <button class="btn ghost small" data-del="${p.id}">刪除</button></td></tr>`).join('')}</table></div>${pagerHtml(page,totalPages)}`
+      :'<p class="muted">無產品</p><p><button class="btn" id="emptyAddProd">新增第一款產品</button></p>';
+    const ep=$('#emptyAddProd');if(ep)ep.onclick=()=>prodForm({},load);
+    $('#prodList').querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{prodPage=Number(b.dataset.page);load();});
+    if($('#prodList').classList.contains('selmode'))updSel();
+    $('#prodList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>prodForm(items.find(p=>p.id==b.dataset.edit),load));
+    $('#prodList').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('移入垃圾桶？')){await del('/products/'+b.dataset.del);load();}});
+  };
+  const updSel=()=>{const n=document.querySelectorAll('.prodChk:checked').length;
+    $('#prodSelInfo').textContent=n?`已揀 ${n} 款`:'未揀選';$('#prodDelSel').disabled=!n;
+    $('#prodDelSel').textContent=n?`刪除所選（${n}）`:'刪除所選';};
+  $('#prodList').addEventListener('change',e=>{if(e.target.classList.contains('prodChk'))updSel();});
+  $('#prodSelToggle').onclick=()=>{const on=$('#prodList').classList.toggle('selmode');
+    $('#prodSelToggle').textContent=on?'完成揀選':'批量揀選';
+    ['prodSelInfo','prodSelAll','prodDelSel','prodDateSel'].forEach(id=>$('#'+id).hidden=!on);
+    if(!on){document.querySelectorAll('.prodChk').forEach(c=>c.checked=false);updSel();}};
+  $('#prodSelDate').onclick=()=>{const f=$('#prodFrom').value,t=$('#prodTo').value;
+    if(!f&&!t){alert('請先揀日期');return;}
+    document.querySelectorAll('.prodChk').forEach(c=>{const d=c.dataset.date;
+      c.checked=!!d&&(!f||d>=f)&&(!t||d<=t);});updSel();};
+  $('#prodSelAll').onclick=()=>{const chks=[...document.querySelectorAll('.prodChk')];
+    const all=chks.every(c=>c.checked);chks.forEach(c=>c.checked=!all);updSel();};
+  $('#prodDelSel').onclick=async()=>{const ids=[...document.querySelectorAll('.prodChk:checked')].map(c=>c.value);
+    if(!ids.length||!confirm(`將 ${ids.length} 款產品移入垃圾桶？`))return;
+    const r=await post('/products/batch-delete',{ids:ids.map(Number)});
+    alert(`已刪除 ${r.deleted} 款`);updSel();load();};
+  let t;$('#pq').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{prodPage=1;load();},300);};
+  $('#pcat').onchange=()=>{prodPage=1;load();};
+  $('#importCsv').onclick=async()=>{
+    const file=$('#prodCsv').files[0];
+    if(!file){alert('請先揀 CSV 檔案');return;}
+    try{const r=await post('/products/import-csv',{csv:await file.text()});
+      $('#csvMsg').textContent=`匯入 ${r.imported} 款，跳過 ${r.skipped} 款`+(r.errors.length?'：'+r.errors.join('；'):'');
+      prodPage=1;load();
+    }catch(e){$('#csvMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`;}
+  };
+  $('#addProd').onclick=()=>prodForm({},load);
+  await load();
+}
+function prodForm(p,reload){
+  const f=(id,label,val,type='text')=>`<div><label>${label}</label><input type="${type}" id="${id}" value="${esc(val??'')}"></div>`;
+  $('#prodForm').innerHTML=`<div class="card"><h3>${p.id?'編輯產品':'新增產品'}</h3>
+    <div class="f2">${f('pfName','名稱',p.name)}${f('pfCode','型號',p.code)}
+    ${f('pfCategory','分類',p.category)}${f('pfPrice','售價',p.unitPrice??0,'number')}
+    ${f('pfNameChi','中文名',p.nameChi)}${f('pfNameEn','英文名',p.nameEn)}
+    ${f('pfColorChi','顏色（中）',p.colorChi)}${f('pfColorEn','顏色（英）',p.colorEn)}
+    ${f('pfEan','條碼 EAN',p.ean)}${f('pfWarranty','保養月數',p.warrantyMonths??0,'number')}</div>
+    <p><button class="btn" id="pfSave">儲存</button></p></div>`;
+  $('#pfSave').onclick=async()=>{
+    const d={name:$('#pfName').value,code:$('#pfCode').value,category:$('#pfCategory').value,
+      unitPrice:Number($('#pfPrice').value)||0,nameChi:$('#pfNameChi').value,nameEn:$('#pfNameEn').value,
+      colorChi:$('#pfColorChi').value,colorEn:$('#pfColorEn').value,ean:$('#pfEan').value,
+      warrantyMonths:Number($('#pfWarranty').value)||0,unit:p.unit||''};
+    try{
+      if(p.id)await put('/products/'+p.id,d);else await post('/products',d);
+      $('#prodForm').innerHTML='';reload();
+    }catch(e){alert(e.message);}
+  };
+  $('#prodForm').scrollIntoView({behavior:'smooth'});
+}
+
+/* 公司設定 */
+async function viewSettings(m){
+  const [{items:companies},settings]=await Promise.all([api('/companies'),api('/settings')]);
+  m.innerHTML=`<h2>公司設定</h2>
+  <div class="card"><h3>更改登入密碼</h3>
+    <div class="f2">
+      <div><label>舊密碼</label><input type="password" id="oldPw" autocomplete="current-password"></div>
+      <div><label>新密碼（至少 12 個字元，建議 20 個以上）</label><input type="password" id="newPw" autocomplete="new-password"></div>
+      <div><label>再輸入新密碼</label><input type="password" id="newPw2" autocomplete="new-password"></div>
+    </div>
+    <p><button class="btn" id="changePw">更改密碼</button></p>
+    <p id="pwMsg"></p></div>
+  <div class="card"><div class="row"><h3 style="margin:0">開單公司</h3><span class="spacer"></span>
+    <button class="btn small" id="addCo">新增公司</button></div>
+    <table><tr><th>公司</th><th>電話</th><th></th></tr>
+    ${companies.map(c=>`<tr><td><b>${esc(c.nameZh)}</b> ${esc(c.nameEn)} ${c.isDefault?'<span class="pill">預設</span>':''}</td>
+      <td>${esc(c.phone)}</td><td class="num">
+      ${c.isDefault?'':`<button class="btn ghost small" data-default="${c.id}">設為預設</button>`}
+      <button class="btn ghost small" data-edit="${c.id}">編輯</button>
+      <button class="btn ghost small" data-del="${c.id}">刪除</button></td></tr>`).join('')}</table></div>
+  <div id="coForm"></div>
+  <div class="card"><h3>單據編號</h3>
+    <div class="f2">
+      ${[['prefixQuotation','報價單前綴'],['nextQuotation','報價單下一個編號'],
+         ['prefixInvoice','發票前綴'],['nextInvoice','發票下一個編號'],
+         ['prefixReceipt','收據前綴'],['nextReceipt','收據下一個編號'],
+         ['prefixDelivery','送貨單前綴'],['nextDelivery','送貨單下一個編號']]
+        .map(([k,l])=>`<div><label>${l}</label><input id="s_${k}" value="${esc(settings[k])}" ${k.startsWith('next')?'type="number"':''}></div>`).join('')}
+    </div>
+    <label>預設貨幣</label><select id="s_currency"><option ${settings.currency==='HKD'?'selected':''}>HKD</option><option ${settings.currency==='USD'?'selected':''}>USD</option></select>
+    <p><button class="btn" id="saveSettings">儲存編號設定</button></p></div>`;
+  const reload=()=>viewSettings(m);
+  $('#addCo').onclick=()=>coForm({},reload);
+  m.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>coForm(companies.find(c=>c.id==b.dataset.edit),reload));
+  m.querySelectorAll('[data-default]').forEach(b=>b.onclick=async()=>{await post(`/companies/${b.dataset.default}/default`);reload();});
+  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    try{if(confirm('刪除呢間公司？已開單據保留公司快照，唔受影響。')){await del('/companies/'+b.dataset.del);reload();}}
+    catch(e){alert(e.message);}
+  });
+  $('#saveSettings').onclick=async()=>{
+    const d={currency:$('#s_currency').value};
+    ['prefixQuotation','prefixInvoice','prefixReceipt','prefixDelivery'].forEach(k=>d[k]=$('#s_'+k).value.trim());
+    ['nextQuotation','nextInvoice','nextReceipt','nextDelivery'].forEach(k=>d[k]=Number($('#s_'+k).value)||1);
+    await put('/settings',d);alert('已儲存');
+  };
+  $('#changePw').onclick=async()=>{
+    if($('#newPw').value.length<12){$('#pwMsg').innerHTML='<span class="err">新密碼至少 12 個字元</span>';return;}
+    if($('#newPw').value!==$('#newPw2').value){$('#pwMsg').innerHTML='<span class="err">兩次輸入嘅新密碼唔一致</span>';return;}
+    try{await post('/change-password',{oldPassword:$('#oldPw').value,newPassword:$('#newPw').value});
+      $('#pwMsg').textContent='密碼已更改，下次登入用新密碼。';
+      $('#oldPw').value='';$('#newPw').value='';$('#newPw2').value='';
+    }catch(e){$('#pwMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`;}
+  };
+}
+function coForm(c,reload){
+  const f=(id,label,val)=>`<div><label>${label}</label><input id="${id}" value="${esc(val||'')}"></div>`;
+  $('#coForm').innerHTML=`<div class="card"><h3>${c.id?'編輯公司':'新增公司'}</h3>
+    <div class="f2">${f('cfNameZh','中文名',c.nameZh)}${f('cfNameEn','英文名',c.nameEn)}
+    ${f('cfPhone','電話',c.phone)}${f('cfEmail','電郵',c.email)}${f('cfWebsite','網站',c.website)}</div>
+    <label>地址</label><textarea id="cfAddress" rows="2">${esc(c.address||'')}</textarea>
+    <label>銀行資料</label><textarea id="cfBank" rows="2">${esc(c.bankInfo||'')}</textarea>
+    <label>報價單預設條款</label><textarea id="cfTQ" rows="2">${esc(c.termsQuotation||'')}</textarea>
+    <label>發票預設條款</label><textarea id="cfTI" rows="2">${esc(c.termsInvoice||'')}</textarea>
+    <p><button class="btn" id="cfSaveCo">儲存</button></p></div>`;
+  $('#cfSaveCo').onclick=async()=>{
+    const d={nameZh:$('#cfNameZh').value,nameEn:$('#cfNameEn').value,phone:$('#cfPhone').value,
+      email:$('#cfEmail').value,website:$('#cfWebsite').value,address:$('#cfAddress').value,
+      bankInfo:$('#cfBank').value,termsQuotation:$('#cfTQ').value,termsInvoice:$('#cfTI').value};
+    if(c.id)await put('/companies/'+c.id,d);else await post('/companies',d);
+    reload();
+  };
+  $('#coForm').scrollIntoView({behavior:'smooth'});
+}
+
+/* 垃圾桶 */
+async function viewTrash(m){
+  const [docs,custs,prods]=await Promise.all([
+    api('/documents?trash=1&pageSize=1000'),api('/customers?trash=1&pageSize=1000'),api('/products?trash=1&pageSize=1000')]);
+  const section=(title,items,label,kind)=>`<div class="card"><div class="row">
+    <h3 style="margin:0">${title}（${items.length}）</h3><span class="spacer"></span>
+    ${items.length?`<button class="btn ghost small" data-selall="${kind}">全選</button>
+    <button class="btn ghost small" data-batch-restore="${kind}">批量還原</button>
+    <button class="btn danger small" data-batch-purge="${kind}">批量永久刪除</button>`:''}</div>
+    ${items.length?items.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
+      <input type="checkbox" class="trashChk" data-kind="${kind}" value="${x.id}">
+      <span>${label(x)}</span><span class="spacer"></span>
+      <button class="btn ghost small" data-restore="${kind}/${x.id}">還原</button>
+      <button class="btn danger small" data-purge="${kind}/${x.id}">永久刪除</button></div>`).join('')
+      :'<p class="muted">無</p>'}</div>`;
+  m.innerHTML=`<h2>垃圾桶</h2>
+    ${section('單據',docs.documents,d=>`<b>${esc(d.number)}</b> ${esc(d.customerCompany||d.customerName||'')}`,'documents')}
+    ${section('客戶',custs.items,c=>esc(c.company||c.name),'customers')}
+    ${section('產品',prods.items,p=>`${esc(p.name)} <span class="muted">${esc(p.code)}</span>`,'products')}`;
+  m.querySelectorAll('[data-restore]').forEach(b=>b.onclick=async()=>{await post('/'+b.dataset.restore+'/restore');viewTrash(m);});
+  m.querySelectorAll('[data-purge]').forEach(b=>b.onclick=async()=>{
+    if(confirm('永久刪除，冇得返轉頭。確定？')){await del('/'+b.dataset.purge+'/purge');viewTrash(m);}
+  });
+  m.querySelectorAll('[data-selall]').forEach(b=>b.onclick=()=>{
+    const chks=[...m.querySelectorAll(`.trashChk[data-kind="${b.dataset.selall}"]`)];
+    const all=chks.every(c=>c.checked);chks.forEach(c=>c.checked=!all);});
+  const batch=async(kind,action)=>{
+    const ids=[...m.querySelectorAll(`.trashChk[data-kind="${kind}"]:checked`)].map(c=>Number(c.value));
+    if(!ids.length){alert('請先剔選');return;}
+    if(action==='purge'&&!confirm(`永久刪除 ${ids.length} 項，冇得返轉頭。確定？`))return;
+    const r=await post('/trash/batch',{kind,ids,action});
+    alert(`完成 ${r.count} 項`);viewTrash(m);
+  };
+  m.querySelectorAll('[data-batch-restore]').forEach(b=>b.onclick=()=>batch(b.dataset.batchRestore,'restore'));
+  m.querySelectorAll('[data-batch-purge]').forEach(b=>b.onclick=()=>batch(b.dataset.batchPurge,'purge'));
+}
+
+/* 備份 */
+function viewBackup(m){
+  const last=(()=>{try{return localStorage.getItem('lastBackupAt')}catch(e){return null}})();
+  const lastText=last?`上次備份：${new Date(last).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'})}`
+    :'未有備份記錄，建議而家下載一份。';
+  m.innerHTML=`<h2>備份</h2>
+  <div class="card"><h3>匯出備份</h3>
+    <p class="muted">下載全部單據、收款、客戶、產品、公司同設定（JSON），格式同 Muse 空間備份相容。</p>
+    <p class="muted" id="lastBackup">${esc(lastText)}</p>
+    <button class="btn" id="exportBtn">下載備份 JSON</button></div>
+  <div class="card"><h3>匯入還原</h3>
+    <p class="err">注意：匯入會清走現有全部資料，再用備份寫返入嚟。匯入前會自動下載一份現有資料備份。</p>
+    <input type="file" id="importFile" accept=".json,application/json">
+    <div id="importPreview"></div>
+    <p><button class="btn danger" id="importBtn">匯入還原</button></p>
+    <p id="importMsg"></p></div>`;
+  const download=async(name)=>{
+    const data=await api('/backup');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    a.download=name;a.click();URL.revokeObjectURL(a.href);
+    return data;
+  };
+  $('#exportBtn').onclick=async()=>{
+    await download(`銷售開單系統備份-${today()}.json`);
+    try{localStorage.setItem('lastBackupAt',new Date().toISOString())}catch(e){}
+    viewBackup(m);
+  };
+  let pending=null;
+  $('#importFile').onchange=async()=>{
+    const file=$('#importFile').files[0];pending=null;$('#importPreview').innerHTML='';
+    if(!file)return;
+    try{
+      pending=JSON.parse(await file.text());
+      $('#importPreview').innerHTML=`<div class="card" style="margin-top:10px">
+        <b>備份內容預覽</b><br>
+        備份日期：${esc(pending.exportedAt?new Date(pending.exportedAt).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'}):'未知')}<br>
+        單據 ${(pending.documents||[]).length} 張 · 產品 ${(pending.products||[]).length} 款 ·
+        客戶 ${(pending.customers||[]).length} 位 · 收款 ${(pending.payments||[]).length} 筆</div>`;
+    }catch(e){$('#importPreview').innerHTML='<p class="err">檔案格式錯誤，唔係有效 JSON</p>';}
+  };
+  $('#importBtn').onclick=async()=>{
+    if(!pending){alert('請先揀備份檔案');return;}
+    if(!confirm(`匯入會覆蓋全部現有資料（備份有 ${(pending.documents||[]).length} 張單、${(pending.products||[]).length} 款產品），確定？`))return;
+    try{
+      await download(`匯入前自動備份-${today()}.json`);
+      const r=await post('/restore',pending);
+      $('#importMsg').textContent=`匯入完成：${r.documents} 張單、${r.products} 款產品`;
+    }catch(e){$('#importMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`;}
+  };
+}
+
+/* Code128 條碼（自己畫 SVG，唔靠外部程式庫） */
+const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+function code128Svg(text){
+  const codes=[104];let sum=104;
+  [...text].forEach((ch,i)=>{const v=ch.charCodeAt(0)-32;codes.push(v);sum+=v*(i+1);});
+  codes.push(sum%103,106);
+  let x=0;const bars=[];
+  for(const code of codes){
+    const pattern=C128[code];
+    for(let i=0;i<pattern.length;i++){
+      const w=Number(pattern[i]);
+      if(i%2===0)bars.push(`<rect x="${x}" y="0" width="${w}" height="40"/>`);
+      x+=w;
+    }
+  }
+  return `<svg viewBox="0 0 ${x} 40" width="170" height="40" fill="#111" role="img" aria-label="${esc(text)}">${bars.join('')}</svg>`;
+}
+
+/* 列印 A4 */
+function printDoc(d){
+  const t=calc(d);
+  $('#printArea').innerHTML=`<div class="a4">
+    <div class="head">
+      <div><h1>${esc(d.companyNameZh||d.companyNameEn)}</h1>
+        <div>${esc(d.companyNameEn)}</div>
+        <div class="co">${esc(d.companyAddress)}${d.companyPhone?'\n'+esc(d.companyPhone):''}${d.companyEmail?'\n'+esc(d.companyEmail):''}${d.companyWebsite?'\n'+esc(d.companyWebsite):''}</div></div>
+      <div class="meta"><div style="font-size:20px;font-weight:700">${TYPE[d.type]}</div>
+        <div>編號：${esc(d.number)}</div><div>日期：${esc(d.issueDate)}</div>
+        ${d.dueDate?`<div>到期日：${esc(d.dueDate)}</div>`:''}
+        ${d.deliveryDate?`<div>送貨日期：${esc(d.deliveryDate)}</div>`:''}
+        <div style="margin-top:6px">${code128Svg(d.number)}<div style="font-size:11px;text-align:center">${esc(d.number)}</div></div></div>
+    </div>
+    <h3>客戶</h3>
+    <div class="co">${esc(d.customerCompany)}${d.customerName?'\n'+esc(d.customerName):''}${d.customerPhone?'\n'+esc(d.customerPhone):''}${d.customerEmail?'\n'+esc(d.customerEmail):''}${d.customerAddress?'\n'+esc(d.customerAddress):''}${d.deliveryAddress?'\n送貨地址：'+esc(d.deliveryAddress):''}</div>
+    <table><thead><tr><th>項目</th><th class="num">數量</th><th class="num">單價</th><th class="num">金額</th></tr></thead><tbody>
+    ${d.items.map(i=>`<tr><td class="desc">${esc(i.description)}</td><td class="num">${i.qty}</td>
+      <td class="num">${money(i.unitPrice,d.currency)}</td>
+      <td class="num">${money((Number(i.qty)||0)*(Number(i.unitPrice)||0),d.currency)}</td></tr>`).join('')}
+    </tbody></table>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px">
+      <table class="tot">
+        <tr><td>小計</td><td class="num">${money(t.sub,d.currency)}</td></tr>
+        ${t.disc?`<tr><td>折扣</td><td class="num">-${money(t.disc,d.currency)}</td></tr>`:''}
+        ${t.tax?`<tr><td>稅</td><td class="num">${money(t.tax,d.currency)}</td></tr>`:''}
+        <tr class="grand"><td>總計</td><td class="num">${money(t.total,d.currency)}</td></tr>
+        <tr><td>已付${d.paymentMethod?'（'+esc(d.paymentMethod)+'）':''}</td><td class="num">${money(d.amountPaid,d.currency)}</td></tr>
+        <tr><td>未收</td><td class="num">${money(t.total-d.amountPaid,d.currency)}</td></tr>
+      </table>
+    </div>
+    ${d.companyBankInfo?`<div class="terms">銀行資料：\n${esc(d.companyBankInfo)}</div>`:''}
+    ${d.terms?`<div class="terms">${esc(d.terms)}</div>`:''}
+    ${d.notes?`<div class="terms">備註：${esc(d.notes)}</div>`:''}
+    ${d.signatureMode==='none'?'':`<div class="sign">${d.signatureMode!=='ours'?'<div>客戶簽署</div>':''}${d.signatureMode!=='theirs'?`<div>${esc(d.companyNameZh||d.companyNameEn)}</div>`:''}</div>`}
+  </div>`;
+  window.print();
+}
+
+api('/me').then(init).catch(()=>showLogin());
+</script>
+</body>
+</html>
