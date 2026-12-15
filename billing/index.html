@@ -97,9 +97,9 @@ const TYPE={quotation:'報價單',invoice:'發票',receipt:'收據',delivery:'�
 const STATUS={draft:'草稿',sent:'已寄出',issued:'已發出',paid:'已付款',partial:'部分付款',overdue:'逾期',void:'作廢',delivered:'已送貨',accepted:'已接受'};
 const API_BASE="https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/billing";
 async function api(path,opt={}){
-  const r=await fetch(API_BASE+'/api'+path,{credentials:'include',headers:{'content-type':'application/json'},...opt});
+  const tok=(()=>{try{return localStorage.getItem('billingBackupToken')||''}catch(e){return ''}})();const r=await fetch(API_BASE+'/api'+path,{credentials:'include',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},...opt});
   const data=await r.json().catch(()=>({}));
-  if(r.status===401&&path!=='/login'){showLogin();throw new Error('未登入');}
+  if(r.status===401&&path!=='/login'){try{localStorage.removeItem('billingBackupToken')}catch(e){}showLogin();throw new Error('未登入');}
   if(!r.ok)throw new Error(data.error||'操作失敗');
   return data;
 }
@@ -109,10 +109,10 @@ const del=p=>api(p,{method:'DELETE'});
 function showLogin(){$('#login').hidden=false;}
 $('#loginForm').onsubmit=async e=>{
   e.preventDefault();$('#loginErr').textContent='';
-  try{await post('/login',{password:$('#loginPw').value});$('#login').hidden=true;init();}
+  try{const d=await post('/login',{password:$('#loginPw').value});if(d&&d.token){try{localStorage.setItem('billingBackupToken',d.token)}catch(e){}}$('#login').hidden=true;init();}
   catch(err){$('#loginErr').textContent=err.message;}
 };
-$('#logoutBtn').onclick=async()=>{await post('/logout');showLogin();};
+$('#logoutBtn').onclick=async()=>{try{await post('/logout')}catch(e){}try{localStorage.removeItem('billingBackupToken')}catch(e){}showLogin();};
 const applyTheme=()=>{$('#themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'☀️':'🌙';};
 $('#themeBtn').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';
   document.documentElement.dataset.theme=dark?'dark':'';
