@@ -921,14 +921,15 @@ async function fetchTimeout(path,opt={},ms=30000){
   catch(e){if(e&&e.name==='AbortError')throw new Error('等太耐冇回應（逾時），請檢查網絡再試一次');throw e}
   finally{clearTimeout(timer)}
 }
-const sessToken=()=>{try{return localStorage.getItem('x9-session')||''}catch(e){return ''}};
-const saveSessToken=t=>{try{if(t)localStorage.setItem('x9-session',t)}catch(e){}};
-const clearSessToken=()=>{try{localStorage.removeItem('x9-session')}catch(e){}};
+let memToken='';
+const sessToken=()=>{if(memToken)return memToken;try{memToken=localStorage.getItem('x9-session')||sessionStorage.getItem('x9-session')||''}catch(e){}return memToken};
+const saveSessToken=t=>{if(!t)return;memToken=t;try{localStorage.setItem('x9-session',t)}catch(e){}try{sessionStorage.setItem('x9-session',t)}catch(e){}};
+const clearSessToken=()=>{memToken='';try{localStorage.removeItem('x9-session')}catch(e){}try{sessionStorage.removeItem('x9-session')}catch(e){}};
 async function api(path,opt={}){
   progBegin();
   const timeoutMs=opt.timeoutMs||30000;const fetchOpt={...opt};delete fetchOpt.timeoutMs;
   try{
-    const hdr={'content-type':'application/json',...(fetchOpt.headers||{})};const tk=sessToken();if(tk)hdr.authorization='Bearer '+tk;
+    const hdr={'content-type':'application/json',...(fetchOpt.headers||{})};const tk=sessToken();if(tk){hdr.authorization='Bearer '+tk;hdr['x-session-token']=tk}
     let r;try{r=await fetchTimeout(path,{...fetchOpt,headers:hdr},timeoutMs)}catch(e){throw new Error(e.message&&e.message.includes('逾時')?e.message:'網絡連唔到，請檢查網絡再試')}
     saveSessToken(r.headers.get('x-session-token'));
     const d=await Promise.race([r.json().catch(()=>({})),new Promise((_,rej)=>setTimeout(()=>rej(new Error('等太耐冇回應（逾時），請檢查網絡再試一次')),timeoutMs))]);
@@ -944,7 +945,7 @@ async function downloadFile(path,name){
   downloading.add(path);
   progBegin();
   try{
-    const r=await fetchTimeout(path,{headers:sessToken()?{authorization:'Bearer '+sessToken()}:{}},60000);
+    const r=await fetchTimeout(path,{headers:sessToken()?{authorization:'Bearer '+sessToken(),'x-session-token':sessToken()}:{}},60000);
     if(!r.ok)throw new Error('下載失敗（錯誤 '+r.status+'）');
     const total=Number(r.headers.get('content-length'))||0;
     let blob;
