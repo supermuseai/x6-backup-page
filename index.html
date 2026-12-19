@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#071426">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/favicon.png?v=44">
 <link rel="icon" type="image/svg+xml" href="https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/favicon.svg?v=44">
@@ -763,7 +762,7 @@ html[data-theme="light"] .eye.on{background:linear-gradient(135deg,#0e7490,#155e
 </div>
 <div id="login">
   <div class="titlerow"><div style="font-size:24px;font-weight:800"><span aria-hidden="true" style="display:inline-flex;gap:8px;align-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 4 L21 20 H3 Z"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="8.5"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><path d="M5 5 L19 19 M19 5 L5 19"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><rect x="4.5" y="4.5" width="15" height="15"/></svg></span></div></div>
-  <p class="small">私人系統，只限本人登入。</p><p class="small">版本 2026-12-15 版一百一十七（掃描修復）</p>
+  <p class="small">私人系統，只限本人登入。</p><p class="small">版本 2026-12-16 版一百一十八（剔選匯出Excel）</p>
   <div id="setupBox" class="hidden">
     <div class="card">
       <div class="name">首次設定（第一步）</div>
@@ -800,7 +799,7 @@ html[data-theme="light"] .eye.on{background:linear-gradient(135deg,#0e7490,#155e
   </nav>
   <div id="offlineBar" class="hidden" role="alert">而家離線，顯示緊嘅可能唔係最新，連返網絡先再查</div>
 </header>
-<main id="main"></main><div class="verstamp">版本 2026-12-15 版一百一十七（掃描修復）· 睇唔到呢行即係舊版，請完全關閉再開</div>
+<main id="main"></main><div class="verstamp">版本 2026-12-16 版一百一十八（剔選匯出Excel）· 睇唔到呢行即係舊版，請完全關閉再開</div>
 </div>
 
 <div id="manualCopy" class="hidden" role="dialog" aria-label="手動複製">
@@ -922,13 +921,19 @@ async function fetchTimeout(path,opt={},ms=30000){
   catch(e){if(e&&e.name==='AbortError')throw new Error('等太耐冇回應（逾時），請檢查網絡再試一次');throw e}
   finally{clearTimeout(timer)}
 }
+const sessToken=()=>{try{return localStorage.getItem('x9-session')||''}catch(e){return ''}};
+const saveSessToken=t=>{try{if(t)localStorage.setItem('x9-session',t)}catch(e){}};
+const clearSessToken=()=>{try{localStorage.removeItem('x9-session')}catch(e){}};
 async function api(path,opt={}){
   progBegin();
   const timeoutMs=opt.timeoutMs||30000;const fetchOpt={...opt};delete fetchOpt.timeoutMs;
   try{
-    let r;try{r=await fetchTimeout(path,{headers:{'content-type':'application/json'},...fetchOpt},timeoutMs)}catch(e){throw new Error(e.message&&e.message.includes('逾時')?e.message:'網絡連唔到，請檢查網絡再試')}
+    const hdr={'content-type':'application/json',...(fetchOpt.headers||{})};const tk=sessToken();if(tk)hdr.authorization='Bearer '+tk;
+    let r;try{r=await fetchTimeout(path,{...fetchOpt,headers:hdr},timeoutMs)}catch(e){throw new Error(e.message&&e.message.includes('逾時')?e.message:'網絡連唔到，請檢查網絡再試')}
+    saveSessToken(r.headers.get('x-session-token'));
     const d=await Promise.race([r.json().catch(()=>({})),new Promise((_,rej)=>setTimeout(()=>rej(new Error('等太耐冇回應（逾時），請檢查網絡再試一次')),timeoutMs))]);
-    if(r.status===401&&!booting&&!['https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/login','https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/setup','https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/setup/confirm','https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/status'].includes(path))location.reload();
+    if(d&&d.token)saveSessToken(d.token);
+    if(r.status===401&&!booting&&!['https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/login','https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/setup','https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/setup/confirm','https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/status'].includes(path)){clearSessToken();location.reload()}
     if(!r.ok){const e=new Error(d.error||('錯誤 '+r.status));e.status=r.status;throw e}
     return d;
   }finally{progEnd()}
@@ -939,7 +944,7 @@ async function downloadFile(path,name){
   downloading.add(path);
   progBegin();
   try{
-    const r=await fetchTimeout(path,{},60000);
+    const r=await fetchTimeout(path,{headers:sessToken()?{authorization:'Bearer '+sessToken()}:{}},60000);
     if(!r.ok)throw new Error('下載失敗（錯誤 '+r.status+'）');
     const total=Number(r.headers.get('content-length'))||0;
     let blob;
@@ -1528,31 +1533,26 @@ async function viewStock(seq){
     if(!picked.size){toast('未剔任何款');return}
     doCopy(buildCopyText(),'已複製 '+picked.size+' 款，可以貼去 WhatsApp');
   });
-  $('#pickExport').addEventListener('click',()=>{
+  $('#pickExport').addEventListener('click',async()=>{
     if(!picked.size){toast('未剔任何款');return}
-    const items=[...picked.values()];
-    const whs=[...new Set(items.map(i=>i.warehouseCode))];
-    const snap=(lastData&&lastData.items[0]&&lastData.items[0].snapDate)||h.stock.snapDate;
-    const title=whs.length===1
-      ?whShort(whs[0],items[0].warehouseName)+'倉存（庫存日期 '+snap+'）'
-      :'倉存（庫存日期 '+snap+'）';
-    const text=title+'\n'+buildCopyText()+'\n';
-    const file=new File([text],'倉存_'+snap+'.txt',{type:'text/plain;charset=utf-8'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file]}).then(()=>toast('✓ 已開啟分享')).catch(()=>{});
-      return;
-    }
-    const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;a.download='倉存_'+snap+'.txt';
-    document.body.appendChild(a);a.click();a.remove();
-    // iOS Safari 下載經常冇反應：同時開新頁顯示，長按可儲存/複製
-    if(/iPhone|iPad|iPod/.test(navigator.userAgent)){
-      window.open(url,'_blank');
-      toast('已開新頁顯示清單，長按可以儲存或者複製');
-    }else toast('✓ 已匯出檔案');
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    const btn=$('#pickExport');if(btn.disabled)return;
+    busy(btn,true,'匯出中…');progBegin();
+    try{
+      const snap=(lastData&&lastData.items[0]&&lastData.items[0].snapDate)||h.stock.snapDate;
+      const r=await fetchTimeout('https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/stock/picked-export',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({keys:[...picked.keys()]})},60000);
+      if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||('錯誤 '+r.status))}
+      const blob=await r.blob();
+      const file=new File([blob],'倉存_'+snap+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file]});toast('✓ 已開啟分享');return}catch(e){if(e&&e.name==='AbortError')return}
+      }
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download=file.name;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      toast('✓ 已匯出 Excel（'+picked.size+' 款，連條碼）');
+    }catch(e){toast('匯出失敗：'+e.message+'，請再試一次')}
+    finally{busy(btn,false,'匯出');progEnd()}
   });
   $('#priceBtn').innerHTML=icon('eye')+' 顯示成本價';
   $('#filterBtn').innerHTML=icon('sliders')+' 篩選 · 排序';
@@ -3276,7 +3276,7 @@ async function logout(){
   if(logoutBusy)return;logoutBusy=true;
   const btn=$('#logoutBtn'),el=$('#logoutErr');
   busy(btn,true,'登出中…');if(el)el.textContent='';
-  try{await post('https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/logout',{});location.reload()}
+  try{await post('https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/x6/api/logout',{});clearSessToken();location.reload()}
   catch(e){
     logoutBusy=false;busy(btn,false,'登出');
     const msg='登出失敗：'+e.message+'，你仍然登入緊，請檢查網絡再試一次';
