@@ -67,23 +67,38 @@ h2{font-size:20px;margin:4px 0 12px}h3{font-size:16px;margin:16px 0 8px}
 .a4 .terms{white-space:pre-line;font-size:11px;color:#333;margin-top:16px}
 .a4 .sign{display:flex;gap:40px;margin-top:44px}.a4 .sign div{flex:1;border-top:1px solid #111;padding-top:6px;font-size:12px}
 .a4 .head{display:flex;justify-content:space-between;gap:20px}.a4 .meta{text-align:right;font-size:12px}
+body.hide-money main td,body.hide-money main .stat{filter:blur(5px)}body.hide-money main td:hover{filter:none}
 </style>
 </head>
 <body>
 <div id="login" hidden>
   <div class="card">
     <h2>銷售開單系統</h2>
-    <p class="muted">請輸入管理員密碼</p>
+    <p class="muted" id="loginHint">請輸入密碼同驗證碼</p>
     <form id="loginForm">
       <label>密碼</label>
       <input type="password" id="loginPw" autocomplete="current-password" required>
+      <label>驗證碼（6 位）</label>
+      <input type="text" id="loginCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
       <p class="err" id="loginErr"></p>
       <button class="btn" style="width:100%">登入</button>
+    </form>
+    <form id="setupForm" hidden>
+      <label>一次性設定碼</label><input type="text" id="setupCode" autocomplete="off" required>
+      <label>自設新密碼（至少 12 個字元）</label><input type="password" id="setupPw" autocomplete="new-password" required>
+      <p class="err" id="setupErr"></p><button class="btn" style="width:100%">設定密碼，綁定驗證器</button>
+    </form>
+    <form id="setupConfirmForm" hidden>
+      <p class="muted">用驗證器 App 掃描或輸入密鑰：</p>
+      <p><a id="otpLink" href="#">開啟驗證器綁定</a></p>
+      <p style="word-break:break-all" id="otpSecret"></p>
+      <label>輸入驗證器 6 位碼確認</label><input type="text" id="setupConfirmCode" inputmode="numeric" maxlength="6" required>
+      <p class="err" id="setupConfirmErr"></p><button class="btn" style="width:100%">確認綁定</button>
     </form>
   </div>
 </div>
 <header><h1>銷售開單系統</h1><span class="row">
-<button id="themeBtn" aria-label="深色模式">🌙</button>
+<button id="eyeBtn" aria-label="顯示或隱藏金額">👁</button><button id="themeBtn" aria-label="深色模式">🌙</button>
 <button id="logoutBtn">登出</button></span></header>
 <nav id="nav"></nav>
 <main id="main"><p class="muted">載入中…</p></main>
@@ -97,27 +112,39 @@ const TYPE={quotation:'報價單',invoice:'發票',receipt:'收據',delivery:'�
 const STATUS={draft:'草稿',sent:'已寄出',issued:'已發出',paid:'已付款',partial:'部分付款',overdue:'逾期',void:'作廢',delivered:'已送貨',accepted:'已接受'};
 const API_BASE="https://fjzgpplewlrpwxxdbqca.supabase.co/functions/v1/billing";
 async function api(path,opt={}){
-  const tok=(()=>{try{return localStorage.getItem('billingBackupToken')||''}catch(e){return ''}})();const r=await fetch(API_BASE+'/api'+path,{credentials:'include',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},...opt});
+  const tok=window.__btok||(()=>{try{return sessionStorage.getItem('billingBackupToken')||localStorage.getItem('billingBackupToken')||''}catch(e){return ''}})();const r=await fetch(API_BASE+'/api'+path,{credentials:'include',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok,'x-session-token':tok}:{})},...opt});const __nt=r.headers.get('x-session-token');if(__nt){window.__btok=__nt;try{sessionStorage.setItem('billingBackupToken',__nt);localStorage.setItem('billingBackupToken',__nt)}catch(e){}}
   const data=await r.json().catch(()=>({}));
-  if(r.status===401&&path!=='/login'){try{localStorage.removeItem('billingBackupToken')}catch(e){}showLogin();throw new Error('未登入');}
+  if(r.status===401&&path!=='/login'&&path!=='/setup-status'){window.__btok='';try{sessionStorage.removeItem('billingBackupToken');localStorage.removeItem('billingBackupToken')}catch(e){}showLogin();throw new Error('未登入');}
   if(!r.ok)throw new Error(data.error||'操作失敗');
   return data;
 }
 const post=(p,b)=>api(p,{method:'POST',body:JSON.stringify(b||{})});
 const put=(p,b)=>api(p,{method:'PUT',body:JSON.stringify(b||{})});
 const del=p=>api(p,{method:'DELETE'});
-function showLogin(){$('#login').hidden=false;}
+async function showLogin(){$('#login').hidden=false;
+  try{const s=await api('/setup-status');if(s.setupRequired){$('#loginForm').hidden=true;$('#setupForm').hidden=false;$('#loginHint').textContent='首次設定：入設定碼，自設密碼同綁驗證器';}}catch(e){}}
 $('#loginForm').onsubmit=async e=>{
   e.preventDefault();$('#loginErr').textContent='';
-  try{const d=await post('/login',{password:$('#loginPw').value});if(d&&d.token){try{localStorage.setItem('billingBackupToken',d.token)}catch(e){}}$('#login').hidden=true;init();}
+  try{const d=await post('/login',{password:$('#loginPw').value,code:$('#loginCode').value});if(d&&d.token){window.__btok=d.token;try{sessionStorage.setItem('billingBackupToken',d.token);localStorage.setItem('billingBackupToken',d.token)}catch(e){}}$('#login').hidden=true;init();}
   catch(err){$('#loginErr').textContent=err.message;}
 };
-$('#logoutBtn').onclick=async()=>{try{await post('/logout')}catch(e){}try{localStorage.removeItem('billingBackupToken')}catch(e){}showLogin();};
+$('#setupForm').onsubmit=async e=>{e.preventDefault();$('#setupErr').textContent='';
+  try{const r=await post('/setup',{setupCode:$('#setupCode').value,newPassword:$('#setupPw').value});
+  $('#setupForm').hidden=true;$('#setupConfirmForm').hidden=false;$('#otpSecret').textContent=r.totpSecret;$('#otpLink').href=r.otpauth;}
+  catch(err){$('#setupErr').textContent=err.message;}};
+$('#setupConfirmForm').onsubmit=async e=>{e.preventDefault();$('#setupConfirmErr').textContent='';
+  try{await post('/setup/confirm',{code:$('#setupConfirmCode').value});$('#setupConfirmForm').hidden=true;$('#loginForm').hidden=false;$('#loginHint').textContent='設定完成，請用新密碼加驗證碼登入';}
+  catch(err){$('#setupConfirmErr').textContent=err.message;}};
+$('#logoutBtn').onclick=async()=>{try{await post('/logout')}catch(e){}window.__btok='';try{sessionStorage.removeItem('billingBackupToken');localStorage.removeItem('billingBackupToken')}catch(e){}showLogin();};
 const applyTheme=()=>{$('#themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'☀️':'🌙';};
 $('#themeBtn').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';
   document.documentElement.dataset.theme=dark?'dark':'';
-  try{localStorage.setItem('theme',dark?'dark':'')}catch(e){} applyTheme();};
+  try{localStorage.setItem('theme',dark?'dark':'')}catch(e){} applyTheme();
+document.body.classList.add('hide-money');
+$('#eyeBtn').onclick=()=>document.body.classList.toggle('hide-money');};
 applyTheme();
+document.body.classList.add('hide-money');
+$('#eyeBtn').onclick=()=>document.body.classList.toggle('hide-money');
 const busy=async(btn,label,fn)=>{if(!btn||btn.disabled)return;const old=btn.textContent;
   btn.disabled=true;btn.textContent=label;try{await fn();}finally{btn.disabled=false;btn.textContent=old;}};
 const pagerHtml=(page,totalPages)=>totalPages>1?`<div class="pager">
